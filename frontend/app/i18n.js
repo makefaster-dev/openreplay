@@ -2,13 +2,29 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
-// Import translation files
+// The default/fallback catalog stays bundled so first render never waits on
+// a translation fetch; every other catalog is loaded on demand.
 import en from './locales/en.json';
-import es from './locales/es.json';
-import fr from './locales/fr.json';
-import ko from './locales/ko.json';
-import ru from './locales/ru.json';
-import zh from './locales/zh.json';
+
+const localeLoaders = {
+  es: () => import('./locales/es.json'),
+  fr: () => import('./locales/fr.json'),
+  ko: () => import('./locales/ko.json'),
+  ru: () => import('./locales/ru.json'),
+  zh: () => import('./locales/zh.json'),
+};
+
+async function loadLocale(lng) {
+  const base = (lng || '').split('-')[0];
+  const load = localeLoaders[base];
+  if (!load || i18n.hasResourceBundle(base, 'translation')) return;
+  const mod = await load();
+  i18n.addResourceBundle(base, 'translation', mod.default || mod, true, true);
+  if (i18n.language && i18n.language.split('-')[0] === base) {
+    // Re-apply the active language so mounted components pick up the catalog.
+    await i18n.changeLanguage(i18n.language);
+  }
+}
 
 i18n
   .use(LanguageDetector)
@@ -16,11 +32,6 @@ i18n
   .init({
     resources: {
       en: { translation: en },
-      fr: { translation: fr },
-      ru: { translation: ru },
-      es: { translation: es },
-      zh: { translation: zh },
-      ko: { translation: ko },
     },
     lng: localStorage.getItem('i18nextLng') || 'en',
     fallbackLng: 'en',
@@ -33,8 +44,11 @@ i18n
     },
   });
 
+void loadLocale(i18n.language);
+
 i18n.on('languageChanged', (lng) => {
   localStorage.setItem('i18nextLng', lng);
+  void loadLocale(lng);
 });
 
 i18n.on('missingKey', (_lngs, ns, key) => {
