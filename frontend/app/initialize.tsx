@@ -226,11 +226,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // @ts-ignore
   const root = createRoot(container);
 
-  root.render(
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <ThemedApp />
-      </ThemeProvider>
-    </QueryClientProvider>,
-  );
+  const mount = () =>
+    root.render(
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <ThemedApp />
+        </ThemeProvider>
+      </QueryClientProvider>,
+    );
+
+  // Give the static boot shell one painted frame before the framework
+  // replaces it, so users see the brand splash instead of a blank page
+  // while the app boots.
+  requestAnimationFrame(() => requestAnimationFrame(mount));
 });
