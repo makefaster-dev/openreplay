@@ -5,6 +5,30 @@ import { Tooltip } from 'antd';
 import cn from 'classnames';
 import { useTranslation } from 'react-i18next';
 
+// The syntax highlighter and its grammars only matter where a code sample
+// renders, so they are loaded on demand instead of shipping with the
+// document on every page.
+let prismPromise: Promise<typeof import('prismjs')> | undefined;
+
+async function loadPrism() {
+  prismPromise ??= (async () => {
+    const prism = await import('prismjs');
+    const Prism = prism.default || prism;
+    // Grammar components attach to the global Prism instance.
+    (window as any).Prism = Prism;
+    await import('prismjs/components/prism-javascript');
+    await Promise.all([
+      import('prismjs/components/prism-bash'),
+      import('prismjs/components/prism-jsx'),
+      import('prismjs/components/prism-typescript'),
+      import('prismjs/components/prism-kotlin'),
+      import('prismjs/components/prism-swift'),
+    ]);
+    return Prism;
+  })();
+  return prismPromise;
+}
+
 interface Props {
   code?: string;
   extra?: string;
@@ -24,11 +48,15 @@ export default function CodeBlock({
 }: Props) {
   const { t } = useTranslation();
   useEffect(() => {
-    setTimeout(() => {
-      if (window.Prism) {
-        Prism.highlightAll();
+    let cancelled = false;
+    void loadPrism().then((Prism) => {
+      if (!cancelled) {
+        setTimeout(() => Prism.highlightAll(), 0);
       }
-    }, 0);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [code, language]);
 
   return (
