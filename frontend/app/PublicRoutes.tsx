@@ -5,6 +5,9 @@ import { useStore } from 'App/mstore';
 import * as routes from 'App/routes';
 import { Navigate, Route, StableRoutes } from 'App/routing';
 import Signup from 'Components/Signup/Signup';
+// The login route is the page every signed-out visitor lands on, so it is
+// bundled with the entry instead of being a late-discovered chunk.
+import Login from 'Components/Login/Login';
 import { Loader } from 'UI';
 
 import SupportCallout from 'Shared/SupportCallout';
@@ -14,7 +17,6 @@ const SIGNUP_PATH = routes.signup();
 const FORGOT_PASSWORD = routes.forgotPassword();
 const SPOT_PATH = routes.spot();
 
-const Login = lazy(() => import('Components/Login/Login'));
 const ForgotPassword = lazy(
   () => import('Components/ForgotPassword/ForgotPassword'),
 );

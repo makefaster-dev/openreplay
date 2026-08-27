@@ -1,5 +1,8 @@
 import React from 'react';
-import JsonView from 'react18-json-view';
+
+// The JSON viewer only renders inside devtools panels; loading it on demand
+// keeps its library off the first-load bundle.
+const JsonView = React.lazy(() => import('react18-json-view'));
 
 function updateObjectLink(obj: any): any {
   if (typeof obj !== 'object' || obj === null) return obj;
@@ -49,13 +52,15 @@ interface Props {
 
 function JSONTree(props: Props) {
   return (
-    <JsonView
-      src={updateObjectLink(props.src)}
-      collapsed={1}
-      displaySize="collapsed"
-      enableClipboard
-      {...props}
-    />
+    <React.Suspense fallback={null}>
+      <JsonView
+        src={updateObjectLink(props.src)}
+        collapsed={1}
+        displaySize="collapsed"
+        enableClipboard
+        {...props}
+      />
+    </React.Suspense>
   );
 }
 
