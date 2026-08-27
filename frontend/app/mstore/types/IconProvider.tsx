@@ -1,6 +1,7 @@
 import { Avatar, Icon } from 'UI';
 import React from 'react';
-import * as Flags from 'country-flag-icons/react/3x2';
+import { hasFlag } from 'country-flag-icons';
+import CountryFlagIcon from 'Shared/CountryFlagIcon';
 import { hashString } from 'Types/session/session';
 import { Tablet, Smartphone, Laptop, Monitor } from 'lucide-react';
 
@@ -33,10 +34,10 @@ class BrowserIconProvider implements IconProvider {
 class CountryIconProvider implements IconProvider {
   getIcon(obj: any): React.ReactNode {
     const s = obj.name.toUpperCase();
-    if (Flags[s as keyof typeof Flags]) {
-      const FlagComponent = Flags[s as keyof typeof Flags];
+    if (hasFlag(s)) {
       return (
-        <FlagComponent
+        <CountryFlagIcon
+          countryCode={s}
           style={{
             width: 24,
             height: 24,
